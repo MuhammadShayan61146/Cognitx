@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================
+   CognitX Design Tokens (Phase C)
+   Single source of truth for color. Tailwind's `colors.*`
+   config reads these variables — never hardcode a hex value
+   in a component; extend the token set here instead.
+   ========================================================== */
+:root {
+  --color-bg: #f4f6f9;
+  --color-bg-subtle: #eceff3;
+  --color-panel: #ffffff;
+  --color-panel-elevated: #ffffff;
+  --color-border: #dbe2ea;
+  --color-border-strong: #c3ccd6;
+
+  --color-text: #16202a;
+  --color-text-muted: #6b7684;
+  --color-text-faint: #9aa5b1;
+
+  --color-navy: #0d3b66;
+  --color-navy-dark: #092947;
+  --color-accent: #c0642a;
+
+  --color-success: #1e7d34;
+  --color-success-bg: #e9f7ec;
+  --color-error: #b3261e;
+  --color-error-bg: #fdeceb;
+  --color-warning: #8a6d00;
+  --color-warning-bg: #fff3cd;
+
+  /* Dedicated series color for KLM-predicted values — always
+     distinct from --color-accent so "observed" vs "predicted"
+     never depends on the viewer remembering an arbitrary legend. */
+  --color-predicted-series: #3b6ea5;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #10161d;
+    --color-bg-subtle: #161d26;
+    --color-panel: #1a222c;
+    --color-panel-elevated: #202a36;
+    --color-border: #2b3644;
+    --color-border-strong: #3a4656;
+
+    --color-text: #e7edf3;
+    --color-text-muted: #93a1af;
+    --color-text-faint: #6b7684;
+
+    --color-navy: #4a8fd6;
+    --color-navy-dark: #6fa8e0;
+    --color-accent: #d97a42;
+
+    --color-success: #3fbf67;
+    --color-success-bg: #16301f;
+    --color-error: #e2564c;
+    --color-error-bg: #3a1f1d;
+    --color-warning: #e0b93a;
+    --color-warning-bg: #332a0d;
+
+    --color-predicted-series: #6fa3d6;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #10161d;
+  --color-bg-subtle: #161d26;
+  --color-panel: #1a222c;
+  --color-panel-elevated: #202a36;
+  --color-border: #2b3644;
+  --color-border-strong: #3a4656;
+
+  --color-text: #e7edf3;
+  --color-text-muted: #93a1af;
+  --color-text-faint: #6b7684;
+
+  --color-navy: #4a8fd6;
+  --color-navy-dark: #6fa8e0;
+  --color-accent: #d97a42;
+
+  --color-success: #3fbf67;
+  --color-success-bg: #16301f;
+  --color-error: #e2564c;
+  --color-error-bg: #3a1f1d;
+  --color-warning: #e0b93a;
+  --color-warning-bg: #332a0d;
+
+  --color-predicted-series: #6fa3d6;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+/* Numeric / tabular data utility — used for every measured value
+   (times, counts, deltas) per Phase C §2 typography system. */
+.font-numeric {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Visible focus ring for every focusable element, both themes. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Respect reduced-motion preference globally per Phase C §19. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
