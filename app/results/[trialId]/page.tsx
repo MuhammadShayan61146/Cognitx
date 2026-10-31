@@ -8,14 +8,15 @@ import { ResultsWorkspace } from "@/components/results/ResultsWorkspace";
  * lib/results/prepareTrialResults — this file only wires the dynamic
  * route param through.
  */
-export default function ResultsPage({
+export default async function ResultsPage({
   params,
 }: {
-  params: { trialId: string };
+  params: Promise<{ trialId: string }>;
 }) {
+  const { trialId } = await params;
   return (
     <div className="mx-auto max-w-[960px] px-4 py-12">
-      <ResultsWorkspace trialId={params.trialId} />
+      <ResultsWorkspace trialId={trialId} />
     </div>
   );
 }

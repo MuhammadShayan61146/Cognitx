@@ -13,17 +13,18 @@ import { loginTaskDefinition } from "@/experiments/login-task";
  * children (TaskInstructions, ParticipantTask, TaskControls,
  * CompletionState) hold to the same rule.
  */
-export default function ExperimentPage({
+export default async function ExperimentPage({
   params,
 }: {
-  params: { experimentId: string };
+  params: Promise<{ experimentId: string }>;
 }) {
-  if (params.experimentId !== loginTaskDefinition.id) {
+  const { experimentId } = await params;
+  if (experimentId !== loginTaskDefinition.id) {
     return (
       <div className="mx-auto max-w-[640px] px-4 py-12">
         <Panel>
           <p className="text-body text-text-muted">
-            No experiment found for id &ldquo;{params.experimentId}&rdquo;.
+            No experiment found for id &ldquo;{experimentId}&rdquo;.
           </p>
         </Panel>
       </div>
