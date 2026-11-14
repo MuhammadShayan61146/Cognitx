@@ -15,7 +15,7 @@ export interface NavLink {
 
 export const NAV_LINKS: NavLink[] = [
   { href: "/lab", label: "Lab", audience: "all" },
-  { href: "/results", label: "Results", audience: "researcher" },
+  { href: "/results", label: "Results", audience: "all" },
   { href: "/methodology", label: "Methodology", audience: "all" },
   { href: "/about", label: "About", audience: "all" },
 ];

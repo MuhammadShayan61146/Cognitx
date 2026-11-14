@@ -4,6 +4,10 @@
 
 > Measure human interaction. Model performance. Understand usability.
 
+<p align="center">
+  <img src="docs/screenshots/01-home.png" alt="CognitX home page" width="900">
+</p>
+
 ## Overview
 
 CognitX is a small HCI research platform. A participant performs a
@@ -14,6 +18,41 @@ user would need for the same task. The result is a researcher-facing
 workspace that shows, for one trial or across a whole session, how
 observed performance compares to the modeled baseline — with every number
 traceable back to where it came from.
+
+## Screenshots
+
+### Participant task
+
+The participant starts from a simulated application home screen, finds and
+opens the Login screen, enters a username and password, and submits. Timing
+begins only after the participant selects **Begin Task**. The participant
+view never shows KLM predictions or analytics.
+
+<p align="center">
+  <img src="docs/screenshots/02-participant-task.png" alt="Participant login task" width="900">
+</p>
+
+### Single-trial results
+
+The researcher-facing view for one trial: actual completion time, KLM
+predicted execution time, signed / absolute / percentage prediction error
+and the actual-to-predicted ratio. The comparison chart is always paired
+with an accessible data table.
+
+<p align="center">
+  <img src="docs/screenshots/03-trial-results.jpeg" alt="Single-trial results with actual vs. predicted comparison" width="900">
+</p>
+
+### Session results
+
+Aggregate view across every trial recorded in the current browser session:
+mean, median, min/max, standard deviation (requires at least two trials),
+mean signed and mean absolute prediction error, a trial-by-trial comparison
+table, and JSON / CSV export.
+
+<p align="center">
+  <img src="docs/screenshots/04-session-results.jpeg" alt="Session-level results and export" width="900">
+</p>
 
 ## Research objective
 
@@ -29,9 +68,7 @@ traceable back to where it came from.
 
 CognitX does not measure cognition, attention, or intent. It measures
 *observable* interaction (clicks, keystrokes, timing) and compares it to
-KLM, an engineering model of routine task execution. See
-[`docs/klm-methodology.md`](docs/klm-methodology.md) for the full research
-methodology and citations, and Scientific limitations below.
+KLM, an engineering model of routine task execution.
 
 ## The Keystroke-Level Model (KLM)
 
@@ -46,11 +83,6 @@ operator and predicts execution time as their sum:
 | **H** | Homing — moving a hand between keyboard and mouse |
 | **K** | Keystroke |
 | **R** | System response time |
-
-CognitX's Login Task decomposition (3×M, 4×P, 4×B, 4×H, plus keystrokes
-for the username and password fields) and its cited parameter values live
-in [`docs/klm-methodology.md`](docs/klm-methodology.md) §3–4 and
-[`config/klm-parameters.ts`](config/klm-parameters.ts).
 
 **R is not like the other five.** It is measured per trial, never a fixed
 assumption, and it is never folded into the modeled prediction
@@ -76,9 +108,17 @@ Researcher Results workspace (single trial and whole-session views)
 Export (JSON / CSV) for external analysis
 ```
 
-Observed, modeled, and interpreted data are kept as distinct types
-throughout the codebase (`types/domain.ts`), not just in UI copy — see
-`docs/architecture.md`'s "Data model tiers".
+## Pages
+
+| Route | Audience | Purpose |
+|---|---|---|
+| `/` | Everyone | Project introduction and scope |
+| `/lab` | Participant | Select an experiment and begin a trial |
+| `/experiment/*` | Participant | Run the simulated task |
+| `/results` | Researcher | Session summary, trial history, export |
+| `/results/[trialId]` | Researcher | Single-trial analysis and KLM operator breakdown |
+| `/methodology` | Researcher | How KLM and the analytics are applied |
+| `/about` | Everyone | Academic context of the project |
 
 ## Privacy
 
@@ -99,26 +139,6 @@ throughout the codebase (`types/domain.ts`), not just in UI copy — see
   (`/lab`, `/experiment/*`) touches the KLM engine, analytics engine, or
   results components — including type-only imports.
 
-## Architecture
-
-See [`docs/architecture.md`](docs/architecture.md) for the full breakdown,
-including a phase-by-phase build history. In short:
-
-| Module | Owns |
-|---|---|
-| `lib/state-machine` | Trial state transitions (READY/RUNNING/COMPLETED/CANCELLED) |
-| `lib/experiment` | Trial creation, `beginTask`/`completeTask`/`cancelTask`, interaction-event logging |
-| `lib/events` | The event schema and privacy-safe key classification |
-| `lib/persistence` | `sessionStorage` read/write |
-| `lib/klm` | KLM types, sequence-building, and the pure `calculateKLM` engine |
-| `lib/analytics` | Single-trial (`analyzeTrial`) and multi-trial (`computeMultiTrialSummary`) comparison — pure, no UI |
-| `lib/results` | Composes the above into UI-ready bundles, plus JSON/CSV export builders |
-| `components/experiment` | Participant-facing UI only |
-| `components/results` | Researcher-facing UI only — display, no calculation |
-
-Every stage is independently unit-tested; the UI only formats and
-displays what the engines already computed.
-
 ## Technology stack
 
 | Technology | Role |
@@ -126,8 +146,10 @@ displays what the engines already computed.
 | Next.js (App Router) | Routing, build, Vercel deployment |
 | TypeScript (strict) | Domain model type safety |
 | Tailwind CSS | Design-token-driven styling |
-| Recharts | Actual-vs-predicted comparison chart, always paired with an accessible data table |
 | Vitest | Unit tests for pure logic modules (`lib/**`) |
+
+The actual-vs-predicted comparison is rendered as plain CSS bars, always
+paired with an accessible data table carrying the same numbers.
 
 No database, authentication system, backend API, or external
 analytics/telemetry is used.
@@ -136,21 +158,12 @@ analytics/telemetry is used.
 
 ```bash
 npm install
-npm run dev         # dev server at localhost:3000
+npm run dev          # dev server at localhost:3000
 npm run typecheck    # tsc --noEmit
-npm run lint          # next lint
-npm test                # vitest run
-npm run build             # production build
+npm run lint         # next lint
+npm test             # vitest run
+npm run build        # production build
 ```
-
-> **This repository was authored in a sandboxed environment with no
-> package-registry access**, so these commands have not been run against
-> the real toolchain. See [`docs/architecture.md`](docs/architecture.md)'s
-> final-release section for exactly what was verified instead (a
-> hand-rolled test runner and a strict `tsc` pass using scratch type
-> declarations for React/Next/Recharts), and its stated limits. **Run the
-> five commands above locally before deploying** — treat this as an
-> unverified-by-the-real-toolchain build until you do.
 
 ## Testing
 
@@ -178,59 +191,22 @@ validates:
   domain calculation appears in exactly one owning file; results
   components contain no recomputation.
 
-## Deployment (Vercel)
+## Limitations
 
-This is a static/client-rendered Next.js app with no server-side data
-requirements — it deploys to Vercel with zero custom configuration once
-`npm run build` succeeds locally. No environment variables are required.
-Verify the production build locally first (`npm run build`), since it has
-not been run in this authoring environment.
-
-## Available routes
-
-| Route | Audience | Status |
-|---|---|---|
-| `/` | Public | Landing page |
-| `/lab` | Participant | Experiment launcher only — no researcher content, no results import |
-| `/experiment/[experimentId]` | Participant | Full Login Task flow: Instructions → Begin → Task → Completion |
-| `/results` | Researcher | Session summary, trial-by-trial comparison, trial history, JSON/CSV export |
-| `/results/[trialId]` | Researcher | Trial summary, actual-vs-predicted comparison, KLM breakdown, response time, observed behavior, event timeline, JSON export |
-| `/methodology` | Public | Full KLM methodology write-up |
-| `/about` | Public | Project info |
-
-## Scientific limitations
-
-- KLM models a routine, error-free, expert user executing one specified
-  method — not any individual participant's actual skill or strategy.
-- Real participants vary in familiarity, physical context, and input
-  device comfort in ways a fixed parameter set does not capture.
-- Hesitation, exploration, and errors are observed and reported, but are
-  deliberately excluded from the baseline prediction (see
-  `docs/klm-methodology.md` §6/§9) — the baseline stays a clean reference
-  point, not an adaptive model.
-- This is not a measurement of mental state, attention, cognitive load,
-  or intent, and the application makes no such claim anywhere in its
-  output.
-- The current experiment scope is a single task (login navigation);
-  findings should not be generalized beyond it.
-- Mean/median/standard deviation across a session's trials describe that
-  session's trials only — this is not a statistically powered study, and
-  the UI does not claim otherwise.
+- Results describe the trials recorded in the current browser session and
+  are **not a statistically powered study**.
+- One experiment is included: a simulated login task.
+- Trial data is held in `sessionStorage` only and is lost when the browser
+  session ends. Use **Export JSON / CSV** to keep it.
 
 ## Roadmap
 
-- [x] Experiment engine & state machine
-- [x] Event instrumentation
-- [x] KLM methodology, parameter values, and engine — see [`docs/klm-methodology.md`](docs/klm-methodology.md)
-- [x] Single-trial analytics (actual vs. predicted)
-- [x] Multi-trial analytics (session-level mean/median/min/max/stdev, mean error)
-- [x] Results workspace (single-trial and multi-trial), including the KLM
-      operator breakdown as the task-decomposition view
-- [x] JSON/CSV export
-- [x] Participant/researcher boundary enforced by an automated test
-- [ ] Real toolchain verification (`npm install`/`typecheck`/`lint`/`test`/`build`) — **run locally; not possible in this authoring environment**
-- [ ] License — intentionally not chosen by this codebase; add one before publishing (see repository owner)
+Additional experiments (menu navigation, form completion) will appear in
+the Lab once the experiment engine supports them.
 
-Deliberately out of scope: a recommendation engine, automated bottleneck
-diagnosis, any efficiency/usability score, authentication, a database, and
-telemetry.
+## Academic context
+
+CognitX is an undergraduate laboratory project in Human-Computer
+Interaction. It keeps three things distinct: what was observed, what the
+model predicts, and what a researcher may cautiously infer from the
+difference.
