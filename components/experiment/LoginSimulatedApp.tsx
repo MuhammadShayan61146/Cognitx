@@ -146,11 +146,11 @@ export function LoginSimulatedApp({ onTaskComplete, onEvent }: LoginSimulatedApp
         )}
 
         {screen === "settings" && (
-          <p className="text-sm text-slate-600">Settings (not part of this task).</p>
+         <p className="text-sm text-slate-600">Settings is not available in this simulated application.</p>
         )}
 
         {screen === "help" && (
-          <p className="text-sm text-slate-600">Help (not part of this task).</p>
+          <p className="text-sm text-slate-600">Help is not available in this simulated application.</p>
         )}
 
         {screen === "success" && (
