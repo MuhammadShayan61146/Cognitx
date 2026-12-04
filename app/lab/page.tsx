@@ -36,12 +36,7 @@ export default function LabPage() {
           </Link>
         </div>
       </Panel>
-
-      <p className="text-meta text-text-faint">
-        Additional experiments (menu navigation, form completion) will appear
-        here once the experiment engine supports them — see the roadmap in
-        the README.
-      </p>
+      
     </div>
   );
 }
