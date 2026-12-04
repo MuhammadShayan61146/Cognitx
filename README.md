@@ -191,18 +191,7 @@ validates:
   domain calculation appears in exactly one owning file; results
   components contain no recomputation.
 
-## Limitations
 
-- Results describe the trials recorded in the current browser session and
-  are **not a statistically powered study**.
-- One experiment is included: a simulated login task.
-- Trial data is held in `sessionStorage` only and is lost when the browser
-  session ends. Use **Export JSON / CSV** to keep it.
-
-## Roadmap
-
-Additional experiments (menu navigation, form completion) will appear in
-the Lab once the experiment engine supports them.
 
 ## Academic context
 
